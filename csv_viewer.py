@@ -426,9 +426,12 @@ class MainWindow(QMainWindow):
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self.on_table_menu)
 
-        # 启动即显示一个空白临时表格（窗口显示后执行，才能拿到真实宽度平分列宽）
+        # 启动：双击文件打开（命令行带路径）则加载该文件，否则显示空白临时表格
         from PySide6.QtCore import QTimer
-        QTimer.singleShot(0, self.new_blank)
+        if len(sys.argv) > 1 and os.path.isfile(sys.argv[1]):
+            QTimer.singleShot(0, lambda: self.load_path(sys.argv[1]))
+        else:
+            QTimer.singleShot(0, self.new_blank)
 
     # ---- 列勾选与复制 ----
     def _rebuild_col_checkboxes(self):
